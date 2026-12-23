@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DevCon - Developer Control</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:sans-serif}
+body{background:#0f172a;color:#fff;max-width:480px;margin:0 auto;padding:14px}
+.top{background:#1e293b;border-radius:18px;padding:16px;text-align:center}
+.top p{color:#22c55e;font-size:13px}
+.tabs{display:flex;background:#1e293b;border-radius:14px;padding:5px;margin:12px 0}
+.tabs button{flex:1;padding:12px;border:none;border-radius:10px;background:transparent;color:#94a3b8;font-weight:bold;cursor:pointer}
+.tabs button.active{background:#22c55e;color:#fff}
+.page{display:none}.page.active{display:block}
+.file{background:#1e293b;border-radius:12px;padding:12px;margin-top:8px;display:flex;justify-content:space-between;font-size:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+.perm{background:#1e293b;border-radius:14px;padding:10px;text-align:center;cursor:pointer}
+.perm b{font-size:12px;display:block;margin-top:6px}
+.perm span{font-size:11px;color:#22c55e}
+.sw{width:38px;height:20px;background:#334155;border-radius:20px;margin:8px auto 0;position:relative}
+.sw:after{content:'';position:absolute;width:16px;height:16px;background:#fff;border-radius:50%;top:2px;left:2px;transition:.2s}
+.sw.on{background:#22c55e}.sw.on:after{left:20px}
+.cam{background:#1e293b;min-height:240px;border-radius:16px;display:flex;align-items:center;justify-content:center;color:#94a3b8;margin-top:10px;text-align:center;overflow:hidden}
+video{width:100%;border-radius:16px}
+.btn{width:100%;padding:13px;border:none;border-radius:12px;background:#22c55e;color:#fff;font-weight:bold;margin-top:10px;cursor:pointer}
+#log{background:#020617;border-radius:12px;padding:12px;margin-top:12px;font-size:12px;color:#4ade80;min-height:60px;white-space:pre-wrap}
+h3{margin:16px 0 4px}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <h2>💻 DevCon</h2>
+  <p>● LocalHost Connected • 192.168.1.42:8080</p>
+</div>
+
+<div class="tabs">
+  <button class="active" onclick="tab('file',this)">📁 File</button>
+  <button onclick="tab('camera',this)">📷 Camera</button>
+  <button onclick="tab('phone',this)">📱 Phone</button>
+</div>
+
+<div id="file" class="page active">
+  <div class="file"><span>📁 Internal Storage</span><span>›</span></div>
+  <div class="file"><span>⬇️ Download</span><span>›</span></div>
+  <div class="file"><span>📄 Documents</span><span>›</span></div>
+  <input type="file" id="fileInput" style="display:none" onchange="log('📁 File সিলেক্ট হইছে: '+this.files[0].name)">
+  <button class="btn" onclick="document.getElementById('fileInput').click()">📤 File সিলেক্ট করেন</button>
+</div>
+
+<div id="camera" class="page">
+  <div class="cam" id="camBox">📷 Camera Preview<br>নিচের Permissions থেকে Camera ON করেন</div>
+  <button class="btn" onclick="openCam()">Camera চালু করেন</button>
+</div>
+
+<div id="phone" class="page">
+  <div class="cam">🖥️ Live Screen Cast<br>এটা ওয়েবে হয় না, Android APK লাগবে</div>
+  <button class="btn" onclick="log('🖥️ Screen Cast এর জন্য Android App লাগবে')">Screen Cast শুরু করেন</button>
+</div>
+
+<h3>🔐 Permissions - ক্লিক করেন, কাজ হবে</h3>
+<div class="grid" id="perms"></div>
+
+<div id="log">👉 কোনো অপশনে ক্লিক করেন, এখানে রেজাল্ট আসবে...</div>
+
+<script>
+const list = [
+ ["📁","Storage","storage"],["📷","Camera","camera"],["💬","Messages","messages"],["📍","Location","location"],
+ ["🎤","Microphone","mic"],["👤","Contacts","contacts"],["🔔","Notifications","notify"],["📱","Phone","phone"],
+ ["🔵","Bluetooth","bt"],["♿","Accessibility","access"],["⚙️","System Change","system"],["🔄","Background Run","bg"],
+ ["📥","Install Apps","install"],["🖥️","Live Screen Cast","cast"],["📡","Live Phone Share","share"],["🎮","Phone Control","control"],
+ ["🎨","App UI","ui"],["🌐","LocalHost Dashboard","dash"],["📦","App Manager","apps"],["▶️","Program Execute","exec"],
+ ["📋","Clipboard","clip"],["🔋","Battery Saver","battery"]
+];
+
+function log(m){ document.getElementById('log').innerText = m + "\n" + document.getElementById('log').innerText; }
+
+async function openCam(){
+  try{
+    const s = await navigator.mediaDevices.getUserMedia({video:true});
+    document.getElementById('camBox').innerHTML = '<video autoplay playsinline></video>';
+    document.querySelector('video').srcObject = s;
+    log('📷 Camera চালু হইছে');
+  }catch(e){ log('❌ Camera permission দেন নাই'); }
+}
+
+async function action(key,name,el){
+  const sw = el.querySelector('.sw');
+  sw.classList.toggle('on');
+  const on = sw.classList.contains('on');
+  el.querySelector('span').innerText = on?'ON':'OFF';
+  el.querySelector('span').style.color = on?'#22c55e':'#f87171';
+  if(!on){ log(`⏹️ ${name} বন্ধ করা হইলো`); return; }
+
+  if(key==='camera') openCam();
+  else if(key==='mic'){
+    try{ await navigator.mediaDevices.getUserMedia({audio:true}); log('🎤 Microphone চালু হইছে'); }catch(e){ log('❌ Mic permission দেন'); }
+  }
+  else if(key==='location'){
+    navigator.geolocation.getCurrentPosition(p=>log(`📍 Location: ${p.coords.latitude.toFixed(4)}, ${p.coords.longitude.toFixed(4)}`),()=>log('❌ Location permission দেন'));
+  }
+  else if(key==='storage'){ document.getElementById('fileInput').click(); }
+  else if(key==='notify'){
+    if(Notification.permission!=='granted') await Notification.requestPermission();
+    new Notification('DevCon',{body:'Notification কাজ করতেছে ভাই!'});
+    log('🔔 Notification পাঠানো হইছে');
+  }
+  else if(key==='clip'){
+    const t = prompt('কী কপি করতে চান?'); if(t){ await navigator.clipboard.writeText(t); log('📋 Clipboard এ কপি হইছে: '+t); }
+  }
+  else if(key==='battery'){
+    if(navigator.getBattery){ const b=await navigator.getBattery(); log(`🔋 Battery: ${Math.round(b.level*100)}% ${b.charging?'চার্জ হইতেছে':'চার্জ হইতেছে না'}`); }
+    else log('🔋 Battery API এই ব্রাউজারে নাই');
+  }
+  else if(key==='bt'){
+    try{ await navigator.bluetooth.requestDevice({acceptAllDevices:true}); log('🔵 Bluetooth Device সিলেক্ট হইছে'); }catch(e){ log('🔵 Bluetooth - Chrome এ সাপোর্ট থাকলে কাজ করবে'); }
+  }
+  else if(key==='messages'){ log('💬 Messages - Android এ READ_SMS permission লাগবে, ওয়েবে হয় না'); }
+  else if(key==='contacts'){ log('👤 Contacts - Android App লাগবে, ওয়েবে Contacts API সীমিত'); }
+  else if(['access','system','bg','install','cast','share','control','apps','exec'].includes(key)){
+    log(`⚠️ ${name} - এটা Android APK ছাড়া ওয়েবে হবে না ভাই। পরে APK বানাইলে কাজ করবে।`);
+  }
+  else log(`✅ ${name} ON করা হইলো`);
+}
+
+document.getElementById('perms').innerHTML = list.map(x=>
+ `<div class="perm" onclick="action('${x[2]}','${x[1]}',this)"><div style="font-size:20px">${x[0]}</div><b>${x[1]}</b><span>ON</span><div class="sw on"></div></div>`
+).join('');
+
+function tab(id,el){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));
+  document.getElementById(id).classList.add('active'); el.classList.add('active');
+}
+</script>
+</body>
+</html>
