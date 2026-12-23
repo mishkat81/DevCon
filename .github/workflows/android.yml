@@ -9,6 +9,8 @@ jobs:
         with:
           java-version: '17'
           distribution: 'temurin'
+      - uses: gradle/actions/setup-gradle@v3
+      - run: gradle wrapper --gradle-version 8.7
       - run: ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
