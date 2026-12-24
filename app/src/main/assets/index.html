@@ -1,4 +1,16 @@
-<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DevCon</title><style>*{box-sizing:border-box}body{max-width:480px;margin:auto;padding:14px;background:#0f172a;color:white;font:15px system-ui}.top,.cam,#log,.file{background:#1e293b;border-radius:14px;padding:14px;margin:10px 0}.top{text-align:center}.tabs,.grid{display:grid;gap:8px}.tabs{grid-template-columns:repeat(3,1fr)}.grid{grid-template-columns:repeat(3,1fr)}button{background:#334155;color:white;border:0;border-radius:10px;padding:12px;cursor:pointer}.active,.btn{background:#16a34a}.btn{width:100%;margin:5px 0}.page{display:none}.page.active{display:block}.perm{font-size:12px;overflow-wrap:anywhere}.perm b,.perm span{display:block;margin-top:6px}.perm span{color:#cbd5e1}.yes{color:#86efac!important}.no{color:#fca5a5!important}.cam{min-height:160px;display:grid;place-items:center}video{width:100%}#log{white-space:pre-wrap;font-size:12px;color:#a7f3d0}</style></head><body><header class="top"><h2>💻 DevCon</h2><p>● Connection যাচাই হয়নি</p></header><nav class="tabs"><button class="active" data-tab="file">📁 File</button><button data-tab="camera">📷 Camera</button><button data-tab="phone">📱 Phone</button></nav><section id="file" class="page active"><p>ফোন থেকে শেয়ার করার জন্য ফাইল বাছাই করুন।</p><input type="file" id="fileInput" hidden><button class="btn" id="pickFile">📤 File নির্বাচন করুন</button><div id="selectedFile" class="file">এখনো ফাইল বাছাই হয়নি</div></section><section id="camera" class="page"><div class="cam" id="camBox">📷 Camera preview</div><button class="btn" id="startCam">Camera চালু করুন</button><button class="btn" id="stopCam">Camera বন্ধ করুন</button></section><section id="phone" class="page"><div class="cam">Screen Cast — Native module যুক্ত হয়নি</div><button class="btn" id="screenInfo">Screen Cast Status</button></section><h3>🔐 Feature ও Permission Status</h3><div class="grid" id="perms"></div><h3>Activity Log</h3><div id="log" role="status" aria-live="polite">DevCon প্রস্তুত।</div><script>
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DevCon</title><style>*{box-sizing:border-box}body{max-width:480px;margin:auto;padding:14px;background:#0f172a;color:white;font:15px system-ui}.top,.cam,#log,.file{background:#1e293b;border-radius:14px;padding:14px;margin:10px 0}.top{text-align:center}.tabs,.grid{display:grid;gap:8px}.tabs{grid-template-columns:repeat(3,1fr)}.grid{grid-template-columns:repeat(3,1fr)}button{background:#334155;color:white;border:0;border-radius:10px;padding:12px;cursor:pointer}.active,.btn{background:#16a34a}.btn{width:100%;margin:5px 0}.page{display:none}.page.active{display:block}.perm{font-size:12px;overflow-wrap:anywhere}.perm b,.perm span{display:block;margin-top:6px}.perm span{color:#cbd5e1}.yes{color:#86efac!important}.no{color:#fca5a5!important}.cam{min-height:160px;display:grid;place-items:center}video{width:100%}#log{white-space:pre-wrap;font-size:12px;color:#a7f3d0}</style></head><body><header class="top"><h2>💻 DevCon</h2><p>● Connection যাচাই হয়নি</p></header><nav class="tabs"><button class="active" data-tab="file">📁 File</button><button data-tab="camera">📷 Camera</button><button data-tab="phone">📱 Phone</button></nav><section id="file" class="page active"><p>ফোন থেকে শেয়ার করার জন্য ফাইল বাছাই করুন।</p><input type="file" id="fileInput" hidden><button class="btn" id="pickFile">📤 File নির্বাচন করুন</button><div id="selectedFile" class="file">এখনো ফাইল বাছাই হয়নি</div></section><section id="camera" class="page"><div class="cam" id="camBox">📷 Camera preview</div><button class="btn" id="startCam">Camera চালু করুন</button><button class="btn" id="stopCam">Camera বন্ধ করুন</button></section><section id="phone" class="page"><div class="cam">Screen Cast — Native module যুক্ত হয়নি</div><button class="btn" id="screenInfo">Screen Cast Status</button></section><h3>🔐 Feature ও Permission Status</h3><div class="grid" id="perms"></div><h3>⚙️ Android Native Test</h3>
+
+<button class="btn" id="nativeTest">
+    🔗 Test Native Bridge
+</button>
+
+<button class="btn" id="deviceInfo">
+    📱 Android Device Info
+</button>
+
+<button class="btn" id="batteryInfo">
+    🔋 Native Battery Status
+</button><div id="log" role="status" aria-live="polite">DevCon প্রস্তুত।</div><script>
 'use strict';const $=id=>document.getElementById(id);let stream=null;
 const features=[['📁','Storage','storage'],['📷','Camera','camera'],['💬','Messages','messages'],['📍','Location','location'],['🎤','Microphone','mic'],['👤','Contacts','contacts'],['🔔','Notifications','notify'],['📱','Phone','phone'],['🔵','Bluetooth','bt'],['♿','Accessibility','access'],['⚙️','System Change','system'],['🔄','Background Run','bg'],['📥','Install Apps','install'],['🖥️','Live Screen Cast','cast'],['📡','Live Phone Share','share'],['🎮','Phone Control','control'],['🎨','App UI','ui'],['🌐','LocalHost Dashboard','dash'],['📦','App Manager','apps'],['▶️','Program Execute','exec'],['📋','Clipboard','clip'],['🔋','Battery','battery']];
 function log(m){const d=document.createElement('div');d.textContent=new Date().toLocaleTimeString()+' — '+m;$('log').prepend(d);while($('log').children.length>30)$('log').lastChild.remove();}
@@ -12,4 +24,73 @@ async function openCamera(){if(stream){log('Camera ইতিমধ্যে চ�
 $('startCam').addEventListener('click',openCamera);$('stopCam').addEventListener('click',()=>{stopCamera();log('Camera বন্ধ');});
 async function action(k,name){if(k==='storage'){chooseFile();return;}if(k==='camera'){await openCamera();return;}if(k==='location'){if(!navigator.geolocation){status(k,'API অনুপস্থিত');log('Location API পাওয়া যায়নি');return;}navigator.geolocation.getCurrentPosition(p=>{status(k,'Position পাওয়া গেছে',true);log('Location: '+p.coords.latitude.toFixed(4)+', '+p.coords.longitude.toFixed(4));},e=>{status(k,'ব্যর্থ');log('Location: '+e.message);},{timeout:15000});return;}if(k==='clip'){if(!navigator.clipboard?.writeText){status(k,'API অনুপস্থিত');log('Clipboard API পাওয়া যায়নি');return;}const t=prompt('কী কপি করবেন?');if(t===null)return;try{await navigator.clipboard.writeText(t);status(k,'কপি হয়েছে',true);log('Clipboard-এ কপি হয়েছে');}catch(e){status(k,'ব্যর্থ');log('Clipboard: '+e.message);}return;}if(k==='ui'){status(k,'চলছে',true);log('DevCon UI চলছে');return;}status(k,'Native module নেই');log(name+': এই সংস্করণে native implementation যুক্ত হয়নি।');}
 $('screenInfo').addEventListener('click',()=>action('cast','Screen Cast'));window.addEventListener('error',e=>log('JavaScript error: '+e.message));window.addEventListener('unhandledrejection',e=>log('Async error: '+String(e.reason)));log('JavaScript initialize হয়েছে.');
-</script></body></html>
+// DevCon Native Bridge Test
+
+document.getElementById("nativeTest")
+    .addEventListener("click", function () {
+
+        if (window.DevConNative) {
+
+            const result =
+                window.DevConNative.getStatus();
+
+            log("🔗 " + result);
+
+        } else {
+
+            log("❌ Native Bridge পাওয়া যায়নি");
+        }
+    });
+
+
+// Android Device Information
+
+document.getElementById("deviceInfo")
+    .addEventListener("click", function () {
+
+        if (!window.DevConNative) {
+
+            log("❌ Native Bridge নেই");
+
+            return;
+        }
+
+        const version =
+            window.DevConNative
+                .getAndroidVersion();
+
+        const model =
+            window.DevConNative
+                .getDeviceModel();
+
+        log("📱 Device: " + model);
+
+        log("🤖 Android: " + version);
+    });
+
+
+// Native Battery Status
+
+document.getElementById("batteryInfo")
+    .addEventListener("click", function () {
+
+        if (!window.DevConNative) {
+
+            log("❌ Native Bridge নেই");
+
+            return;
+        }
+
+        const battery =
+            window.DevConNative
+                .getBatteryLevel();
+
+        if (battery >= 0 && battery <= 100) {
+
+            log("🔋 Battery: " + battery + "%");
+
+        } else {
+
+            log("❌ Battery তথ্য পাওয়া যায়নি");
+        }
+    }); </script></body></html>
