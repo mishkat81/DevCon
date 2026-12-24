@@ -1,138 +1,15 @@
-<!DOCTYPE html>
-<html lang="bn">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DevCon - Developer Control</title>
-<style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:sans-serif}
-body{background:#0f172a;color:#fff;max-width:480px;margin:0 auto;padding:14px}
-.top{background:#1e293b;border-radius:18px;padding:16px;text-align:center}
-.top p{color:#22c55e;font-size:13px}
-.tabs{display:flex;background:#1e293b;border-radius:14px;padding:5px;margin:12px 0}
-.tabs button{flex:1;padding:12px;border:none;border-radius:10px;background:transparent;color:#94a3b8;font-weight:bold;cursor:pointer}
-.tabs button.active{background:#22c55e;color:#fff}
-.page{display:none}.page.active{display:block}
-.file{background:#1e293b;border-radius:12px;padding:12px;margin-top:8px;display:flex;justify-content:space-between;font-size:14px}
-.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
-.perm{background:#1e293b;border-radius:14px;padding:10px;text-align:center;cursor:pointer}
-.perm b{font-size:12px;display:block;margin-top:6px}
-.perm span{font-size:11px;color:#22c55e}
-.sw{width:38px;height:20px;background:#334155;border-radius:20px;margin:8px auto 0;position:relative}
-.sw:after{content:'';position:absolute;width:16px;height:16px;background:#fff;border-radius:50%;top:2px;left:2px;transition:.2s}
-.sw.on{background:#22c55e}.sw.on:after{left:20px}
-.cam{background:#1e293b;min-height:240px;border-radius:16px;display:flex;align-items:center;justify-content:center;color:#94a3b8;margin-top:10px;text-align:center;overflow:hidden}
-video{width:100%;border-radius:16px}
-.btn{width:100%;padding:13px;border:none;border-radius:12px;background:#22c55e;color:#fff;font-weight:bold;margin-top:10px;cursor:pointer}
-#log{background:#020617;border-radius:12px;padding:12px;margin-top:12px;font-size:12px;color:#4ade80;min-height:60px;white-space:pre-wrap}
-h3{margin:16px 0 4px}
-</style>
-</head>
-<body>
-
-<div class="top">
-  <h2>💻 DevCon</h2>
-  <p>● LocalHost Connected • 192.168.1.42:8080</p>
-</div>
-
-<div class="tabs">
-  <button class="active" onclick="tab('file',this)">📁 File</button>
-  <button onclick="tab('camera',this)">📷 Camera</button>
-  <button onclick="tab('phone',this)">📱 Phone</button>
-</div>
-
-<div id="file" class="page active">
-  <div class="file"><span>📁 Internal Storage</span><span>›</span></div>
-  <div class="file"><span>⬇️ Download</span><span>›</span></div>
-  <div class="file"><span>📄 Documents</span><span>›</span></div>
-  <input type="file" id="fileInput" style="display:none" onchange="log('📁 File সিলেক্ট হইছে: '+this.files[0].name)">
-  <button class="btn" onclick="document.getElementById('fileInput').click()">📤 File সিলেক্ট করেন</button>
-</div>
-
-<div id="camera" class="page">
-  <div class="cam" id="camBox">📷 Camera Preview<br>নিচের Permissions থেকে Camera ON করেন</div>
-  <button class="btn" onclick="openCam()">Camera চালু করেন</button>
-</div>
-
-<div id="phone" class="page">
-  <div class="cam">🖥️ Live Screen Cast<br>এটা ওয়েবে হয় না, Android APK লাগবে</div>
-  <button class="btn" onclick="log('🖥️ Screen Cast এর জন্য Android App লাগবে')">Screen Cast শুরু করেন</button>
-</div>
-
-<h3>🔐 Permissions - ক্লিক করেন, কাজ হবে</h3>
-<div class="grid" id="perms"></div>
-
-<div id="log">👉 কোনো অপশনে ক্লিক করেন, এখানে রেজাল্ট আসবে...</div>
-
-<script>
-const list = [
- ["📁","Storage","storage"],["📷","Camera","camera"],["💬","Messages","messages"],["📍","Location","location"],
- ["🎤","Microphone","mic"],["👤","Contacts","contacts"],["🔔","Notifications","notify"],["📱","Phone","phone"],
- ["🔵","Bluetooth","bt"],["♿","Accessibility","access"],["⚙️","System Change","system"],["🔄","Background Run","bg"],
- ["📥","Install Apps","install"],["🖥️","Live Screen Cast","cast"],["📡","Live Phone Share","share"],["🎮","Phone Control","control"],
- ["🎨","App UI","ui"],["🌐","LocalHost Dashboard","dash"],["📦","App Manager","apps"],["▶️","Program Execute","exec"],
- ["📋","Clipboard","clip"],["🔋","Battery Saver","battery"]
-];
-
-function log(m){ document.getElementById('log').innerText = m + "\n" + document.getElementById('log').innerText; }
-
-async function openCam(){
-  try{
-    const s = await navigator.mediaDevices.getUserMedia({video:true});
-    document.getElementById('camBox').innerHTML = '<video autoplay playsinline></video>';
-    document.querySelector('video').srcObject = s;
-    log('📷 Camera চালু হইছে');
-  }catch(e){ log('❌ Camera permission দেন নাই'); }
-}
-
-async function action(key,name,el){
-  const sw = el.querySelector('.sw');
-  sw.classList.toggle('on');
-  const on = sw.classList.contains('on');
-  el.querySelector('span').innerText = on?'ON':'OFF';
-  el.querySelector('span').style.color = on?'#22c55e':'#f87171';
-  if(!on){ log(`⏹️ ${name} বন্ধ করা হইলো`); return; }
-
-  if(key==='camera') openCam();
-  else if(key==='mic'){
-    try{ await navigator.mediaDevices.getUserMedia({audio:true}); log('🎤 Microphone চালু হইছে'); }catch(e){ log('❌ Mic permission দেন'); }
-  }
-  else if(key==='location'){
-    navigator.geolocation.getCurrentPosition(p=>log(`📍 Location: ${p.coords.latitude.toFixed(4)}, ${p.coords.longitude.toFixed(4)}`),()=>log('❌ Location permission দেন'));
-  }
-  else if(key==='storage'){ document.getElementById('fileInput').click(); }
-  else if(key==='notify'){
-    if(Notification.permission!=='granted') await Notification.requestPermission();
-    new Notification('DevCon',{body:'Notification কাজ করতেছে ভাই!'});
-    log('🔔 Notification পাঠানো হইছে');
-  }
-  else if(key==='clip'){
-    const t = prompt('কী কপি করতে চান?'); if(t){ await navigator.clipboard.writeText(t); log('📋 Clipboard এ কপি হইছে: '+t); }
-  }
-  else if(key==='battery'){
-    if(navigator.getBattery){ const b=await navigator.getBattery(); log(`🔋 Battery: ${Math.round(b.level*100)}% ${b.charging?'চার্জ হইতেছে':'চার্জ হইতেছে না'}`); }
-    else log('🔋 Battery API এই ব্রাউজারে নাই');
-  }
-  else if(key==='bt'){
-    try{ await navigator.bluetooth.requestDevice({acceptAllDevices:true}); log('🔵 Bluetooth Device সিলেক্ট হইছে'); }catch(e){ log('🔵 Bluetooth - Chrome এ সাপোর্ট থাকলে কাজ করবে'); }
-  }
-  else if(key==='messages'){ log('💬 Messages - Android এ READ_SMS permission লাগবে, ওয়েবে হয় না'); }
-  else if(key==='contacts'){ log('👤 Contacts - Android App লাগবে, ওয়েবে Contacts API সীমিত'); }
-  else if(['access','system','bg','install','cast','share','control','apps','exec'].includes(key)){
-    log(`⚠️ ${name} - এটা Android APK ছাড়া ওয়েবে হবে না ভাই। পরে APK বানাইলে কাজ করবে।`);
-  }
-  else log(`✅ ${name} ON করা হইলো`);
-}
-
-document.getElementById('perms').innerHTML = list.map(x=>
- `<div class="perm" onclick="action('${x[2]}','${x[1]}',this)"><div style="font-size:20px">${x[0]}</div><b>${x[1]}</b><span>ON</span><div class="sw on"></div></div>`
-).join('');
-
-function tab(id,el){
-  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
-  document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));
-  document.getElementById(id).classList.add('active'); el.classList.add('active');
-}
-</script>
-</body>
-</html>
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DevCon</title><style>*{box-sizing:border-box}body{max-width:480px;margin:auto;padding:14px;background:#0f172a;color:white;font:15px system-ui}.top,.cam,#log,.file{background:#1e293b;border-radius:14px;padding:14px;margin:10px 0}.top{text-align:center}.tabs,.grid{display:grid;gap:8px}.tabs{grid-template-columns:repeat(3,1fr)}.grid{grid-template-columns:repeat(3,1fr)}button{background:#334155;color:white;border:0;border-radius:10px;padding:12px;cursor:pointer}.active,.btn{background:#16a34a}.btn{width:100%;margin:5px 0}.page{display:none}.page.active{display:block}.perm{font-size:12px;overflow-wrap:anywhere}.perm b,.perm span{display:block;margin-top:6px}.perm span{color:#cbd5e1}.yes{color:#86efac!important}.no{color:#fca5a5!important}.cam{min-height:160px;display:grid;place-items:center}video{width:100%}#log{white-space:pre-wrap;font-size:12px;color:#a7f3d0}</style></head><body><header class="top"><h2>💻 DevCon</h2><p>● Connection যাচাই হয়নি</p></header><nav class="tabs"><button class="active" data-tab="file">📁 File</button><button data-tab="camera">📷 Camera</button><button data-tab="phone">📱 Phone</button></nav><section id="file" class="page active"><p>ফোন থেকে শেয়ার করার জন্য ফাইল বাছাই করুন।</p><input type="file" id="fileInput" hidden><button class="btn" id="pickFile">📤 File নির্বাচন করুন</button><div id="selectedFile" class="file">এখনো ফাইল বাছাই হয়নি</div></section><section id="camera" class="page"><div class="cam" id="camBox">📷 Camera preview</div><button class="btn" id="startCam">Camera চালু করুন</button><button class="btn" id="stopCam">Camera বন্ধ করুন</button></section><section id="phone" class="page"><div class="cam">Screen Cast — Native module যুক্ত হয়নি</div><button class="btn" id="screenInfo">Screen Cast Status</button></section><h3>🔐 Feature ও Permission Status</h3><div class="grid" id="perms"></div><h3>Activity Log</h3><div id="log" role="status" aria-live="polite">DevCon প্রস্তুত।</div><script>
+'use strict';const $=id=>document.getElementById(id);let stream=null;
+const features=[['📁','Storage','storage'],['📷','Camera','camera'],['💬','Messages','messages'],['📍','Location','location'],['🎤','Microphone','mic'],['👤','Contacts','contacts'],['🔔','Notifications','notify'],['📱','Phone','phone'],['🔵','Bluetooth','bt'],['♿','Accessibility','access'],['⚙️','System Change','system'],['🔄','Background Run','bg'],['📥','Install Apps','install'],['🖥️','Live Screen Cast','cast'],['📡','Live Phone Share','share'],['🎮','Phone Control','control'],['🎨','App UI','ui'],['🌐','LocalHost Dashboard','dash'],['📦','App Manager','apps'],['▶️','Program Execute','exec'],['📋','Clipboard','clip'],['🔋','Battery','battery']];
+function log(m){const d=document.createElement('div');d.textContent=new Date().toLocaleTimeString()+' — '+m;$('log').prepend(d);while($('log').children.length>30)$('log').lastChild.remove();}
+function status(k,m,ok=false){const n=$('status-'+k);if(n){n.textContent=m;n.className=ok?'yes':'no';}}
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.page,.tabs button').forEach(e=>e.classList.remove('active'));$(b.dataset.tab).classList.add('active');b.classList.add('active');log(b.textContent+' tab খোলা হয়েছে');}));
+features.forEach(([icon,name,key])=>{const b=document.createElement('button');b.className='perm';const i=document.createElement('div');i.textContent=icon;const label=document.createElement('b');label.textContent=name;const s=document.createElement('span');s.id='status-'+key;s.textContent='যাচাই হয়নি';b.append(i,label,s);b.addEventListener('click',()=>action(key,name));$('perms').append(b);});
+function chooseFile(){try{if(typeof $('fileInput').showPicker==='function')$('fileInput').showPicker();else $('fileInput').click();}catch(e){$('fileInput').click();log('File picker: '+e.message);}}
+$('pickFile').addEventListener('click',chooseFile);$('fileInput').addEventListener('change',()=>{const f=$('fileInput').files[0];if(!f){log('কোনো ফাইল বাছাই হয়নি');return;}$('selectedFile').textContent='📄 '+f.name+' ('+f.size+' bytes)';status('storage','File নির্বাচিত',true);log('ফাইল নির্বাচিত: '+f.name);});
+function stopCamera(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}$('camBox').replaceChildren(document.createTextNode('📷 Camera বন্ধ'));status('camera','Preview বন্ধ');}
+async function openCamera(){if(stream){log('Camera ইতিমধ্যে চালু');return;}if(!navigator.mediaDevices?.getUserMedia){status('camera','Web API অনুপস্থিত');log('Camera API পাওয়া যায়নি; WebView configuration পরীক্ষা করুন');return;}try{stream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});const v=document.createElement('video');v.autoplay=true;v.playsInline=true;v.muted=true;v.srcObject=stream;$('camBox').replaceChildren(v);await v.play();status('camera','Preview চলছে',true);log('Camera preview চালু হয়েছে');}catch(e){if(stream)stopCamera();status('camera','ব্যর্থ');log('Camera: '+e.name+' — '+e.message);}}
+$('startCam').addEventListener('click',openCamera);$('stopCam').addEventListener('click',()=>{stopCamera();log('Camera বন্ধ');});
+async function action(k,name){if(k==='storage'){chooseFile();return;}if(k==='camera'){await openCamera();return;}if(k==='location'){if(!navigator.geolocation){status(k,'API অনুপস্থিত');log('Location API পাওয়া যায়নি');return;}navigator.geolocation.getCurrentPosition(p=>{status(k,'Position পাওয়া গেছে',true);log('Location: '+p.coords.latitude.toFixed(4)+', '+p.coords.longitude.toFixed(4));},e=>{status(k,'ব্যর্থ');log('Location: '+e.message);},{timeout:15000});return;}if(k==='clip'){if(!navigator.clipboard?.writeText){status(k,'API অনুপস্থিত');log('Clipboard API পাওয়া যায়নি');return;}const t=prompt('কী কপি করবেন?');if(t===null)return;try{await navigator.clipboard.writeText(t);status(k,'কপি হয়েছে',true);log('Clipboard-এ কপি হয়েছে');}catch(e){status(k,'ব্যর্থ');log('Clipboard: '+e.message);}return;}if(k==='ui'){status(k,'চলছে',true);log('DevCon UI চলছে');return;}status(k,'Native module নেই');log(name+': এই সংস্করণে native implementation যুক্ত হয়নি।');}
+$('screenInfo').addEventListener('click',()=>action('cast','Screen Cast'));window.addEventListener('error',e=>log('JavaScript error: '+e.message));window.addEventListener('unhandledrejection',e=>log('Async error: '+String(e.reason)));log('JavaScript initialize হয়েছে.');
+</script></body></html>
